@@ -17,7 +17,7 @@ const initDb = async()=> {
                 CREATE TABLE IF NOT EXISTS  users (
                 id SERIAL PRIMARY KEY,
                 name VARCHAR(255),
-                email VARCHAR(255) NOT NULL,
+                email VARCHAR(255) UNIQUE NOT NULL,
                 password VARCHAR(255) NOT NULL,
                 age INT,
 
@@ -55,7 +55,8 @@ res.status(200).json({
 })
 
 app.post("/api/v1/users",async(req:Request, res: Response)=> {
-    // res.send(req.body)
+    try {
+          // res.send(req.body)
     // // console.log(req.body);
 // const {name,age,password} = req.body
 //     console.log(password)
@@ -63,22 +64,72 @@ app.post("/api/v1/users",async(req:Request, res: Response)=> {
 const {name,email,password,age} = req.body
 
 const result = await pool.query(`
+    INSERT INTO users (name,email,password,age) VALUES
+    ($1,$2,$3,$4) RETURNING *
     
-    `)
+    `,[name,email,password,age])
+    // console.log(result)
 
     res.status(201).json({
     success:true,
-    message:"this is test api",
-    // data:{name,age}
+    message:"user created",
+    data: result.rows[0],
+});
+
+
+    } catch (error: any) {
+    res.status(500).json({
+    success: false,
+    message: error?.message,
+    error: error,
+    });
+}
+
 })
 
+app.get("/api/v1/users", async (req: Request, res: Response) => {
+try {
+    const result = await pool.query(`
+    SELECT * FROM users  
+    `);
+    // console.log(result);
+    res.status(200).json({
+    success: true,
+    message: "Users retrived successfully!",
+    data: result.rows,
+    });
+} catch (error: any) {
+    res.status(500).json({
+    success: false,
+    message: error?.message,
+    error: error,
+    });
+}
+});
 
+app.get("/api/v1/users/:id",async(req:Request, res: Response)=> {
 
+    try {
+        const {id} = req.params;
+        const result = await pool.query(
+    `SELECT * FROM users WHERE id=$1  
+    `,[id],
+    );
+        res.status(200).json({
+    success: true,
+    message: "single User retrived successfully!",
+    data: result.rows[0],
+    });
 
-
+    } catch (error: any) {
+    res.status(500).json({
+    success: false,
+    message: error?.message,
+    error: error,
+    });
+}
 
 })
-
 
 
 
