@@ -2,10 +2,15 @@ import express, { type Application, type Request, type Response } from "express"
 import { userRoute } from "./modules/users/user.route";
 import { profileRoute } from "./modules/profile/profile.route";
 import { authRoute } from "./modules/auth/auth.route";
+import logger from "./middleware/logger";
+
 
 
 const app:Application = express()
 app.use(express.json())
+app.use(logger);
+
+
 
 
 app.use("/api/v1/users",userRoute);

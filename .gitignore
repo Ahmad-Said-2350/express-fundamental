@@ -10,6 +10,9 @@
 !.yarn/releases
 !.yarn/versions
 
+#misc
+logger.txt
+
 # testing
 /coverage
 
